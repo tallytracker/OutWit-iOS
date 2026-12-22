@@ -51,7 +51,10 @@ env:
 
 jobs:
   release:
-    runs-on: macos-latest
+    # OUTWIT 22 Dec 2026: Intel runner. Twice that day the arm64 macOS pool had no free
+    # machine ("not acquired by Runner", capacity notice) and both runs were cancelled.
+    # macos-26-intel = macOS 26 (x64) with Xcode 26, a separate pool.
+    runs-on: macos-26-intel
     timeout-minutes: 60
 
     steps:
