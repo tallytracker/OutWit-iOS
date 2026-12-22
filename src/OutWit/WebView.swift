@@ -251,9 +251,14 @@ extension ViewController: WKUIDelegate, WKDownloadDelegate {
             if let requestHost = requestUrl.host {
                 // NOTE: Match auth origin first, because host origin may be a subset of auth origin and may therefore always match
                 let matchingAuthOrigin = authOrigins.first(where: { requestHost.range(of: $0) != nil })
+                // OUTWIT 1.1.1 (22 Dec 2026): only the MAIN frame may show or hide the
+                // "Done" bar. App Check's hidden reCAPTCHA iframe (www.google.com) used to
+                // pop it up at launch; on iOS 26+ it showed as a stray blue tick. Navigations
+                // with no target frame (new windows) behave as before.
+                let isSubframe = navigationAction.targetFrame.map { !$0.isMainFrame } ?? false
                 if (matchingAuthOrigin != nil) {
                     decisionHandler(.allow)
-                    if (toolbarView.isHidden) {
+                    if (!isSubframe && toolbarView.isHidden) {
                         toolbarView.isHidden = false
                         webView.frame = calcWebviewFrame(webviewView: webviewView, toolbarView: toolbarView)
                     }
@@ -264,7 +269,7 @@ extension ViewController: WKUIDelegate, WKDownloadDelegate {
                 if (matchingHostOrigin != nil) {
                     // Open in main webview
                     decisionHandler(.allow)
-                    if (!toolbarView.isHidden) {
+                    if (!isSubframe && !toolbarView.isHidden) {
                         toolbarView.isHidden = true
                         webView.frame = calcWebviewFrame(webviewView: webviewView, toolbarView: nil)
                     }
